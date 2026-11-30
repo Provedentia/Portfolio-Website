@@ -1,164 +1,268 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Code, Coffee, Rocket, Linkedin, Mail, Github, Phone, FileText } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { CSSProperties, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { ArrowUpRight, Download, Github, Linkedin, Mail, Plus } from "lucide-react";
+import { experiences, links, projects, skills } from "@/data/content";
+import { Reveal } from "@/components/motion";
+
+const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
+
+const SectionHeading = ({ eyebrow, title }: { eyebrow: string; title: string }) => (
+  <Reveal className="mb-10 flex items-baseline gap-4 border-b border-foreground pb-4">
+    <span className="font-mono text-xs text-primary">{eyebrow}</span>
+    <h2 className="font-serif text-4xl tracking-tight md:text-5xl">{title}</h2>
+  </Reveal>
+);
+
+const ExperienceRow = ({ exp, defaultOpen }: { exp: (typeof experiences)[number]; defaultOpen?: boolean }) => {
+  const [open, setOpen] = useState(!!defaultOpen);
+  return (
+    <div className="border-b border-border">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="group grid w-full grid-cols-[1fr_auto] gap-x-6 gap-y-1 py-6 text-left md:grid-cols-12 md:items-baseline"
+      >
+        <span className="order-2 col-span-2 font-mono text-xs text-muted-foreground md:order-none md:col-span-2">
+          {exp.start} – {exp.end}
+        </span>
+        <span className="md:col-span-4">
+          <span className="block font-serif text-2xl leading-tight tracking-tight transition-colors group-hover:text-primary md:text-[1.75rem]">
+            {exp.company}
+          </span>
+          <span className="block text-sm text-foreground/75">
+            {exp.role}
+            {exp.team && ` · ${exp.team}`}
+          </span>
+        </span>
+        <span className="order-3 col-span-2 text-sm leading-relaxed text-muted-foreground md:order-none md:col-span-5">
+          {exp.summary}
+        </span>
+        <span className="row-start-1 col-start-2 self-start md:row-auto md:col-start-auto md:col-span-1 md:justify-self-end">
+          <Plus
+            size={18}
+            strokeWidth={1.5}
+            className={`mt-1.5 text-muted-foreground transition-transform duration-300 group-hover:text-primary ${open ? "rotate-45" : ""}`}
+          />
+        </span>
+      </button>
+
+      <div
+        className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="pb-8 md:grid md:grid-cols-12 md:gap-x-6">
+            <div className="md:col-span-10 md:col-start-3">
+              <ul className="space-y-2">
+                {exp.bullets.map((b) => (
+                  <li key={b} className="flex gap-3 leading-relaxed text-foreground/80">
+                    <span className="mt-[0.7em] h-px w-3 shrink-0 bg-primary" aria-hidden />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                {[exp.location, ...exp.tags].filter(Boolean).join("  /  ")}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const Home = () => {
-  const navigate = useNavigate();
+  const { hash } = useLocation();
+  const featured = projects.filter((p) => p.featured);
+  const more = projects.filter((p) => !p.featured);
+
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(hash.slice(1));
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 50);
+  }, [hash]);
 
   return (
-    <div className="min-h-screen pt-20">
-      {/* Hero Section */}
-      <section className="pt-4 pb-0 px-6">
-        <div className="container mx-auto text-center">
+    <>
+      {/* Hero */}
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-28 pb-20 md:grid-cols-12 md:pt-36 md:pb-28">
+        <div className="md:col-span-7">
+          <p className="fade-in mb-8 inline-flex items-center gap-2.5 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground" style={delay(0)}>
+            <span className="status-dot inline-block h-1.5 w-1.5 rounded-full bg-emerald-600" />
+            Looking for Summer 2027 internships
+          </p>
+
+          <h1 className="fade-in font-serif text-[clamp(3.25rem,9vw,6.5rem)] leading-[0.95] tracking-[-0.02em]" style={delay(80)}>
+            Suhaib Aden
+          </h1>
+
+          <p className="fade-in mt-6 max-w-xl text-lg leading-relaxed text-foreground/80 md:text-xl" style={delay(180)}>
+            Computer science and math at Northwestern, class of 2028. Previously a software engineering intern on{" "}
+            <span className="text-foreground">Amazon Alexa</span>. I work on machine learning and systems.
+          </p>
+
+          <div className="fade-in mt-9 flex flex-wrap items-center gap-3" style={delay(280)}>
+            <a
+              href={links.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm text-background transition-colors duration-300 hover:bg-primary"
+            >
+              <Download size={15} />
+              Résumé
+            </a>
+            {[
+              { href: `mailto:${links.email}`, label: "Email", Icon: Mail },
+              { href: links.github, label: "GitHub", Icon: Github },
+              { href: links.linkedin, label: "LinkedIn", Icon: Linkedin },
+            ].map(({ href, label, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-4 py-2.5 text-sm transition-colors duration-300 hover:border-foreground"
+              >
+                <Icon size={15} strokeWidth={1.75} />
+                {label}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <figure className="fade-in max-w-sm md:col-span-5 md:max-w-none" style={delay(150)}>
+          <div className="overflow-hidden rounded-md bg-muted">
+            <img
+              src="/me.jpg"
+              alt="Suhaib Aden"
+              width={800}
+              height={1000}
+              className="aspect-[4/5] w-full object-cover transition-transform duration-[1.2s] ease-out hover:scale-[1.03]"
+            />
+          </div>
+          <figcaption className="mt-3 text-sm text-muted-foreground">
+            At the Temple of Debod on a trip to Madrid.
+          </figcaption>
+        </figure>
+      </section>
+
+      {/* Logos-as-type strip */}
+      <section className="mx-auto max-w-6xl px-6">
+        <Reveal className="flex flex-col gap-4 border-y border-border py-6 md:flex-row md:items-center md:gap-10">
+          <span className="eyebrow shrink-0">Experience at</span>
+          <div className="flex flex-wrap gap-x-8 gap-y-2 font-serif text-2xl text-foreground/80">
+            {["Amazon", "Jane Street AMP", "MAGICS Lab", "R&D Venture Studio", "Wise Home Healthcare"].map((c) => (
+              <span key={c}>{c}</span>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      {/* Experience */}
+      <section id="experience" className="mx-auto max-w-6xl scroll-mt-20 px-6 pt-28">
+        <SectionHeading eyebrow="01" title="Experience" />
+        <Reveal className="mb-6 grid gap-2 rounded-md bg-accent/70 px-6 py-5 md:grid-cols-12 md:items-baseline md:gap-6">
+          <span className="eyebrow md:col-span-2">Education</span>
+          <span className="md:col-span-7">
+            <span className="font-serif text-2xl">Northwestern University</span>
+            <span className="text-foreground/75"> · B.S. Computer Science and Mathematics</span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              Deep Learning (Grad), Machine Learning, Operating Systems, Data Structures &amp; Algorithms
+            </span>
+          </span>
+          <span className="font-mono text-xs text-accent-foreground md:col-span-3 md:text-right">Expected Jun 2028</span>
+        </Reveal>
+        <Reveal>
           <div>
-            <h1 className="text-5xl md:text-7xl font-bold mb-6">
-              Suhaib <span className="text-gold">Aden</span>
-            </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto">
-              My name is Suhaib and I'm a Sophomore studying Computer Science and Math at Northwestern University. I'm interested in Machine Learning and Low-level systems and am currently looking for a summer 2027 internship.
-            </p>
+            {experiences.map((exp, i) => (
+              <ExperienceRow key={exp.company + exp.role} exp={exp} defaultOpen={i === 0} />
+            ))}
           </div>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
-            <Button 
-              size="lg" 
-              className="bg-primary text-primary-foreground animate-glow"
-              onClick={() => navigate('/projects')}
-            >
-              <Code className="mr-2" size={20} />
-              View My Work
-            </Button>
-            <Button 
-              variant="outline" 
-              size="lg" 
-              asChild
-              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-            >
-              <a href="https://github.com/username" target="_blank" rel="noopener noreferrer">
-                <Github className="mr-2" size={20} />
-                GitHub
-              </a>
-            </Button>
-            <Button 
-              variant="outline" 
-              size="lg" 
-              asChild
-              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-            >
-              <a href="https://www.linkedin.com/in/suhaibaden/" target="_blank" rel="noopener noreferrer">
-                <Linkedin className="mr-2" size={20} />
-                LinkedIn
-              </a>
-            </Button>
-            <Button 
-              variant="outline" 
-              size="lg" 
-              asChild
-              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-            >
-              <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">
-                <FileText className="mr-2" size={20} />
-                Resume
-              </a>
-            </Button>
-          </div>
-        </div>
+        </Reveal>
       </section>
-      {/* About Section */}
-      <section className="py-5 px-6 bg-accent/5">
-        <div className="container mx-auto">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
-              About <span className="text-gold">Me</span>
-            </h2>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div>
-                <h3 className="text-2xl font-semibold mb-6">Why I'm a Software Engineer</h3>
-                <p className="text-muted-foreground mb-6 leading-relaxed">
-                I've been drawn to technology since I was a kid, competing in AMC math competitions and Science Olympiad sparked a love for problem-solving that's stayed with me ever since. 
-                I come from a family of Somali refugees and grew up helping run my father's grocery store, where I saw firsthand how much technology could improve everyday systems. 
-                That experience taught me the value of hard work, community, and resourcefulness—principles I now bring to my journey as a software engineer.
-                 I'm passionate about building tools that solve real-world problems and create access for people like my own family.
+
+      {/* Projects */}
+      <section id="projects" className="mx-auto max-w-6xl scroll-mt-20 px-6 pt-28">
+        <SectionHeading eyebrow="02" title="Projects" />
+        <div className="grid gap-5 md:grid-cols-2">
+          {featured.map((p, i) => (
+            <Reveal key={p.title} delay={(i % 2) * 90}>
+              <a
+                href={p.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex h-full flex-col rounded-md border border-border bg-card p-7 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-foreground/40"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <span className="eyebrow">{p.kicker}</span>
+                  <ArrowUpRight
+                    size={18}
+                    strokeWidth={1.5}
+                    className="shrink-0 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                  />
+                </div>
+                <h3 className="mt-5 font-serif text-3xl tracking-tight">{p.title}</h3>
+                <p className="mt-3 flex-1 leading-relaxed text-muted-foreground">{p.short}</p>
+                {p.stat && (
+                  <p className="mt-5 text-sm">
+                    <span className="font-serif text-2xl text-primary">{p.stat.value}</span>{" "}
+                    <span className="text-muted-foreground">{p.stat.label}</span>
+                  </p>
+                )}
+                <p className="mt-5 border-t border-border pt-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  {p.stack.join("  /  ")}
                 </p>
-                
-                <p className="text-muted-foreground mb-8 leading-relaxed">
-                  When I'm not coding, you'll find me reading, playing basketball, or working on my speed cubing.  
-    
-                </p>
-                
+              </a>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal className="mt-8">
+          <p className="eyebrow mb-3">Also</p>
+          <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+            {more.map((p) => (
+              <li key={p.title}>
+                <a href={p.href} target="_blank" rel="noopener noreferrer" className="group text-sm">
+                  <span className="link-draw text-foreground">{p.title}</span>
+                  <span className="text-muted-foreground"> · {p.short}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </section>
+
+      {/* About */}
+      <section id="about" className="mx-auto max-w-6xl scroll-mt-20 px-6 pt-28">
+        <SectionHeading eyebrow="03" title="About" />
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="space-y-5 text-lg leading-relaxed text-foreground/80 md:col-span-7">
+            <Reveal>
+              <p>
+                My family came to the U.S. as Somali refugees, and I grew up helping out at my dad's grocery store.
+                That's where I first noticed how much easier the right software could make everyday work.
+              </p>
+            </Reveal>
+            <Reveal delay={80}>
+              <p>
+                I got into problem solving early through AMC math contests and Science Olympiad, and it's still my
+                favorite part of engineering. Outside of class I read, play basketball, and speedcube.
+              </p>
+            </Reveal>
+          </div>
+          <Reveal delay={120} className="space-y-5 md:col-span-4 md:col-start-9">
+            {skills.map((g) => (
+              <div key={g.label}>
+                <p className="eyebrow mb-1.5">{g.label}</p>
+                <p className="text-sm leading-relaxed text-foreground/80">{g.items.join(", ")}</p>
               </div>
-              
-              <Card className="card-hover bg-card-gradient border-border">
-                <CardContent className="p-8">
-                  <h4 className="text-xl font-semibold mb-4">Skills & <span className="text-gold">Technologies</span></h4>
-                  <div className="space-y-4">
-                    <div>
-                      <span className="text-sm text-muted-foreground">Frontend</span>
-                      <p className="text-foreground">React, TypeScript, Tailwind CSS</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-muted-foreground">Backend</span>
-                      <p className="text-foreground">Node.js, Express, Python, Django, FastAPI, C++, Java, Spring Boot, PostgreSQL, MongoDB</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-muted-foreground">Tools</span>
-                      <p className="text-foreground">Pandas, NumPy, Scikit-learn, TensorFlow, Git, Docker, AWS, Vercel</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+            ))}
+          </Reveal>
         </div>
       </section>
-
-      {/* Contact Section */}
-      <section className="py-0 px-6">
-        <div className="container mx-auto">
-          <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-bold mb-8">
-              Get In <span className="text-gold">Touch</span>
-            </h2>
-            <p className="text-xl text-muted-foreground mb-12">
-              I'm always open to discussing new opportunities, interesting projects, or just having a chat about technology.
-            </p>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-4xl mx-auto">
-              <Card className="card-hover bg-card-gradient border-border min-h-[200px]">
-                <CardContent className="p-8 text-center h-full flex flex-col justify-center">
-                  <div className="w-16 h-16 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <Mail className="w-8 h-8 text-gold" />
-                  </div>
-                  <h3 className="font-semibold mb-4 text-lg">Email</h3>
-                  <Button variant="link" asChild className="p-0 h-auto text-muted-foreground hover:text-primary text-sm break-all">
-                    <a href="mailto:suhaibaden@u.northwestern.edu">
-                      suhaibaden@u.northwestern.edu
-                    </a>
-                  </Button>
-                </CardContent>
-              </Card>
-
-              <Card className="card-hover bg-card-gradient border-border min-h-[200px]">
-                <CardContent className="p-8 text-center h-full flex flex-col justify-center">
-                  <div className="w-16 h-16 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <Phone className="w-8 h-8 text-gold" />
-                  </div>
-                  <h3 className="font-semibold mb-4 text-lg">Phone</h3>
-                  <Button variant="link" asChild className="p-0 h-auto text-muted-foreground hover:text-primary text-sm">
-                    <a href="tel:+16128067488">
-                      (612) 806-7488
-                    </a>
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
-
-          </div>
-        </div>
-      </section>
-    </div>
+    </>
   );
 };
 
