@@ -241,14 +241,22 @@ const Home = () => {
           <div className="space-y-5 text-lg leading-relaxed text-foreground/80 md:col-span-7">
             <Reveal>
               <p>
-                My family came to the U.S. as Somali refugees, and I grew up helping out at my dad's grocery store.
-                That's where I first noticed how much easier the right software could make everyday work.
+                My family came to the U.S. as Somali refugees and ran a grocery store in Minneapolis. Growing up,
+                I spent a lot of time there, and I started building PCs and helping with tech for the people who
+                came through the store.
               </p>
             </Reveal>
             <Reveal delay={80}>
               <p>
-                I got into problem solving early through AMC math contests and Science Olympiad, and it's still my
-                favorite part of engineering. Outside of class I read, play basketball, and speedcube.
+                Seeing how much a working computer could change things for someone is what made me fall in love
+                with technology. Now I get to work on the software side of that, and the goal is still the same:
+                build things that actually help people.
+              </p>
+            </Reveal>
+            <Reveal delay={160}>
+              <p className="text-foreground">
+                Outside of class I'm usually running, playing basketball, reading, or speedcubing. Ask me about my
+                latest run, my best solve time, or whatever book I'm in the middle of!
               </p>
             </Reveal>
           </div>
